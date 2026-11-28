@@ -611,7 +611,7 @@ function starteScan(kartenNummer) {
         { facingMode: "environment" }, 
         { 
             fps: 15, // Scan geschwindigkeit
-            qrbox: { width: 260, height: 260 },
+            qrbox: { width: 240, height: 240 },
             aspectRatio: 1.0 // ZWINGT das Video in ein Quadrat
         },
         (decodedText) => {
@@ -657,7 +657,7 @@ function zeigeKarte() {
 
         window.open(`${baseUrl}?p=${p}`, 'trigono_map'); 
     } else {
-        document.getElementById('result-text').innerText = "Status: Es müssen erst alle Karten gescannt werden!";
+        document.getElementById('result-text').innerText = "Status: Erst alle Karten scannen!";
     }
 }
 
