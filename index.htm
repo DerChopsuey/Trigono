@@ -24,6 +24,7 @@
             --route-green-soft: #e6f4ea;
             --reset-red: #c62828;
             --reset-red-bright: #dc3545;
+            --skip-yellow: #fbc02d;
             --canvas-bg: #eef2f6;
             --card-bg: #ffffff;
             --ink: #1a202c;
@@ -58,7 +59,7 @@
             gap: 5px;
         }
 
-        /* 0. LOGO-FELD ÜBER DER STATUSLEISTE (CA. 2.5x SO HOCH) */
+        /* 0. LOGO-FELD ÜBER DER STATUSLEISTE */
         .logo-header {
             flex-shrink: 0;
             min-height: 58px;
@@ -107,21 +108,24 @@
             display: block;
         }
 
-        /* 1. PERMANENTE STATUSZEILE */
+        /* 1. PERMANENTE STATUSZEILE + DAUMEN-DROPDOWN + FAST SCAN BUTTON */
         .status-bar {
             flex-shrink: 0;
             height: 28px;
             background: var(--card-bg);
             border: 1px solid var(--line);
             border-radius: 10px;
-            padding: 0 10px;
+            padding: 2px 3px 2px 10px;
             box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            gap: 5px;
         }
 
         #result-text {
-            width: 100%;
+            flex: 1 1 auto;
+            min-width: 0;
             color: var(--ink);
             font-size: 11px;
             font-weight: 700;
@@ -130,7 +134,64 @@
             text-overflow: ellipsis;
         }
 
-        /* 2. KARTEN UNTEREINANDER (DYNAMISCH ANGEPASST, MAX. WIE VORGEGEBEN) */
+        .card-count-select {
+            flex-shrink: 0;
+            height: 22px;
+            padding: 0 20px 0 9px;
+            border-radius: 999px;
+            border: 1px solid #b5d2f5;
+            background-color: var(--nav-blue-soft);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230d47a1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 6px center;
+            appearance: none;
+            -webkit-appearance: none;
+            color: var(--nav-blue-deep);
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            cursor: pointer;
+            outline: none;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .card-count-select:hover,
+        .card-count-select:focus {
+            background-color: #d4e8fc;
+            border-color: var(--nav-blue);
+        }
+
+        .card-count-select:active {
+            transform: scale(0.97);
+        }
+
+        .fast-scan-btn {
+            flex-shrink: 0;
+            width: 92px;
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 999px;
+            border: none;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.15px;
+            white-space: nowrap;
+            text-align: center;
+            color: #ffffff;
+            background-color: var(--reset-red-bright);
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .fast-scan-btn.is-on {
+            background-color: var(--route-green-bright);
+        }
+
+        .fast-scan-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* 2. KARTEN UNTEREINANDER */
         .cards-stack {
             flex: 1 1 auto;
             min-height: 0;
@@ -163,6 +224,10 @@
         .station-row.endpoint {
             background: var(--nav-blue-soft);
             border-color: #b5d2f5;
+        }
+
+        .station-row.is-hidden {
+            display: none;
         }
 
         .round-top {
@@ -198,7 +263,7 @@
             gap: 1px;
         }
 
-        span[class^="k"] {
+        .station-title {
             display: block;
             width: 100%;
             font-size: min(13px, 1.7dvh);
@@ -211,15 +276,19 @@
             padding-left: 10px;
         }
 
-        span[class$="-wert1"] {
+        .station-sub {
+            display: block;
+            width: 100%;
             font-size: min(11px, 1.45dvh);
             font-weight: 500;
             line-height: 1.1;
             color: var(--ink-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             padding-left: 10px;
         }
 
-        /* Scan-Button nur minimal kleiner als die Zeile, QR-Icon skaliert dynamisch bis max. 44px */
         .station-row button {
             height: calc(100% - 2px);
             min-height: 0;
@@ -272,7 +341,7 @@
 
         .segments-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(var(--seg-cols, 4), 1fr);
             gap: 4px;
         }
 
@@ -287,13 +356,17 @@
             justify-content: center;
         }
 
+        .segment-cell.is-hidden {
+            display: none;
+        }
+
         .segment-title {
             font-size: 10px;
             font-weight: 700;
             color: var(--ink-muted);
         }
 
-        [id^="sum-"] {
+        .segment-val {
             font-size: 10.5px;
             font-weight: 800;
             color: var(--route-green);
@@ -350,7 +423,7 @@
             background-color: var(--route-green);
         }
 
-        /* 5. ENTKOPPELTES SCANNER-OVERLAY (QUADRATISCH ÜBER DER SEITE) */
+        /* 5. ENTKOPPELTES SCANNER-OVERLAY */
         .scanner-modal {
             position: fixed;
             inset: 0;
@@ -377,6 +450,58 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
+        }
+
+        .scanner-status {
+            width: 100%;
+            min-height: 28px;
+            padding: 5px 10px;
+            border-radius: 10px;
+            background: var(--nav-blue-tint);
+            border: 1px solid #d5e5f7;
+            color: var(--nav-blue-deep);
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        #overlay-status-text {
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .fast-boxes {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .fast-boxes.is-visible {
+            display: flex;
+        }
+
+        .fast-box {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            background-color: var(--reset-red-bright);
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .fast-box.is-skipped {
+            background-color: var(--skip-yellow);
+        }
+
+        .fast-box.is-done {
+            background-color: var(--route-green-bright);
+            transform: scale(1.05);
         }
 
         .scanner-square {
@@ -446,92 +571,99 @@
         <img src="./gfx/logo_white.png" alt="Trigono Logo" class="logo-right-img">
     </header>
 
-    <!-- 1. STATUSZEILE AUF DER HAUPTSEITE -->
+    <!-- 1. STATUSZEILE + DAUMEN-DROPDOWN + FAST SCAN -->
     <div class="status-bar">
-        <div id="result-text">Status: Bereit zum Scannen</div>
+        <div id="result-text">Status: Bereit zum scannen</div>
+        <select id="zwischenkarten-select" class="card-count-select" aria-label="Anzahl Zwischenkarten zwischen Start und Ziel" title="Zwischenkarten zwischen Start und Ziel">
+            <option value="0">0 Karten</option>
+            <option value="1">1 Karte</option>
+            <option value="2">2 Karten</option>
+            <option value="3" selected>3 Karten</option>
+        </select>
+        <button type="button" id="fast-scan-btn" class="fast-scan-btn" aria-pressed="false" title="Fast Scan ein/aus">Fast Scan Aus</button>
     </div>
 
-    <!-- 2. KARTEN UNTEREINANDER -->
-    <div class="cards-stack">
-        <div class="station-row endpoint">
+    <!-- 2. KARTEN UNTEREINANDER (SLOT 0 = START, SLOTS 1..3 = ZWISCHENKARTEN, SLOT 4 = ZIEL) -->
+    <div class="cards-stack" id="cards-stack">
+        <div class="station-row endpoint" data-slot="0">
             <div class="round-top">
-                <span>Start</span>
-                <img src="./gfx/pin_grun.png">
+                <span class="slot-badge">Start</span>
+                <img src="./gfx/pin_grun.png" alt="Start">
             </div>
             <div class="station-values">
-                <span class="k1-wert0">Bitte scannen</span>
-                <span class="k1-wert1">---</span>
+                <span class="station-title" id="slot-0-title">Bitte scannen</span>
+                <span class="station-sub" id="slot-0-sub">---</span>
             </div>
-            <button id="K1"><img src="./gfx/qr.png" alt="Scan"><span>Scan</span></button>
+            <button type="button" id="scan-slot-0"><img src="./gfx/qr.png" alt="Scan"><span>Scan</span></button>
         </div>
 
-        <div class="station-row">
+        <div class="station-row" data-slot="1">
             <div class="round-top">
-                <span>Karte 1</span>
-                <img src="./gfx/dot.png">
+                <span class="slot-badge">Karte 1</span>
+                <img src="./gfx/dot.png" alt="Karte 1">
             </div>
             <div class="station-values">
-                <span class="k2-wert0">Bitte scannen</span>
-                <span class="k2-wert1">---</span>
+                <span class="station-title" id="slot-1-title">Bitte scannen</span>
+                <span class="station-sub" id="slot-1-sub">---</span>
             </div>
-            <button id="K2"><img src="./gfx/qr.png" alt="Scan"><span>Scan</span></button>
+            <button type="button" id="scan-slot-1"><img src="./gfx/qr.png" alt="Scan"><span>Scan</span></button>
         </div>
 
-        <div class="station-row">
+        <div class="station-row" data-slot="2">
             <div class="round-top">
-                <span>Karte 2</span>
-                <img src="./gfx/dot.png">
+                <span class="slot-badge">Karte 2</span>
+                <img src="./gfx/dot.png" alt="Karte 2">
             </div>
             <div class="station-values">
-                <span class="k3-wert0">Bitte scannen</span>
-                <span class="k3-wert1">---</span>
+                <span class="station-title" id="slot-2-title">Bitte scannen</span>
+                <span class="station-sub" id="slot-2-sub">---</span>
             </div>
-            <button id="K3"><img src="./gfx/qr.png" alt="Scan"><span>Scan</span></button>
+            <button type="button" id="scan-slot-2"><img src="./gfx/qr.png" alt="Scan"><span>Scan</span></button>
         </div>
 
-        <div class="station-row">
+        <div class="station-row" data-slot="3">
             <div class="round-top">
-                <span>Karte 3</span>
-                <img src="./gfx/dot.png">
+                <span class="slot-badge">Karte 3</span>
+                <img src="./gfx/dot.png" alt="Karte 3">
             </div>
             <div class="station-values">
-                <span class="k4-wert0">Bitte scannen</span>
-                <span class="k4-wert1">---</span>
+                <span class="station-title" id="slot-3-title">Bitte scannen</span>
+                <span class="station-sub" id="slot-3-sub">---</span>
             </div>
-            <button id="K4"><img src="./gfx/qr.png" alt="Scan"><span>Scan</span></button>
+            <button type="button" id="scan-slot-3"><img src="./gfx/qr.png" alt="Scan"><span>Scan</span></button>
         </div>
 
-        <div class="station-row endpoint">
+        <div class="station-row endpoint" data-slot="4">
             <div class="round-top">
-                <span>Ziel</span>
-                <img src="./gfx/pin_rot.png">
+                <span class="slot-badge">Ziel</span>
+                <img src="./gfx/pin_rot.png" alt="Ziel">
             </div>
             <div class="station-values">
-                <span class="k5-wert0">Bitte scannen</span>
-                <span class="k5-wert1">---</span>
+                <span class="station-title" id="slot-4-title">Bitte scannen</span>
+                <span class="station-sub" id="slot-4-sub">---</span>
             </div>
-            <button id="K5"><img src="./gfx/qr.png" alt="Scan"><span>Scan</span></button>
+            <button type="button" id="scan-slot-4"><img src="./gfx/qr.png" alt="Scan"><span>Scan</span></button>
         </div>
     </div>
 
     <!-- 3. ETAPPEN & GESAMTSTRECKE -->
     <div class="summary-block">
-        <div class="segments-grid">
-            <div class="segment-cell">
+        <div class="segments-grid" id="segments-grid">
+            <div class="segment-cell" data-seg="0">
                 <span class="segment-title">Etappe 1</span>
-                <span id="sum-1-2">0.00 km</span>
+                <span class="segment-val" id="sum-seg-0">0.00 km</span>
             </div>
-            <div class="segment-cell">
+            <div class="segment-cell" data-seg="1">
                 <span class="segment-title">Etappe 2</span>
-                <span id="sum-2-3">0.00 km</span>
+                <span class="segment-val" id="sum-seg-1">0.00 km</span>
             </div>
-            <div class="segment-cell">
+            <div class="segment-cell" data-seg="2">
                 <span class="segment-title">Etappe 3</span>
-                <span id="sum-3-4">0.00 km</span>
+                <span class="segment-val" id="sum-seg-2">0.00 km</span>
             </div>
-            <div class="segment-cell">
+            <div class="segment-cell" data-seg="3">
                 <span class="segment-title">Etappe 4</span>
-                <span id="sum-4-5">0.00 km</span>
+                <span class="segment-val" id="sum-seg-3">0.00 km</span>
             </div>
         </div>
         <div id="sum-all">Gesamtstrecke: 0.00 km</div>
@@ -539,8 +671,8 @@
 
     <!-- 4. UNTERE AKTIONEN (3:2) -->
     <div class="bottom-actions">
-        <button id="neu">Neue Route</button>
-        <button id="map">Karte</button>
+        <button type="button" id="neu">Neue Route</button>
+        <button type="button" id="map">Karte</button>
     </div>
 
 </div>
@@ -548,43 +680,178 @@
 <!-- ENTKOPPELTES QUADRATISCHES SCANNER-OVERLAY -->
 <div id="scanner-modal" class="scanner-modal" aria-hidden="true">
     <div class="scanner-card">
+        <div id="overlay-status" class="scanner-status">
+            <span id="overlay-status-text">Suche QR-Code für Karte</span>
+            <div id="fast-boxes" class="fast-boxes" aria-hidden="true"></div>
+        </div>
         <div class="scanner-square">
             <div id="reader"></div>
         </div>
-        <button id="stop-btn">Scan abbrechen</button>
+        <button type="button" id="stop-btn">Scan abbrechen</button>
     </div>
 </div>
 
 <script>
 const html5QrCode = new Html5Qrcode("reader");
 
-// Speicher für alle Koordinaten (0 bis 4 für Karte 1 bis 5)
-let koordinaten = [null, null, null, null, null];
-let teilstrecken = [0, 0, 0, 0]; 
+// Fester 5-Slot-Speicher:
+// Slot 0 = Start, Slots 1..3 = Zwischenkarten, Slot 4 = Ziel
+let slotDaten = [null, null, null, null, null];
+let fastScanEnabled = false;
 
-// Haversine-Formel zur Distanzberechnung
+// Fast-Scan Session-Zustand:
+// skippedSlots = Slots vor dem Start-Slot, die in diesem Fast-Scan-Lauf gelb (übersprungen/als erledigt) gelten
+let fastSession = null;
+let isScanningActive = false;
+let scannerStartPromise = null;
+let lastDuplicateText = "";
+let lastDuplicateTime = 0;
+
+function getZwischenkartenAnzahl() {
+    const sel = document.getElementById('zwischenkarten-select');
+    const val = parseInt(sel.value, 10);
+    return Number.isNaN(val) ? 3 : Math.max(0, Math.min(3, val));
+}
+
+// Liefert die aktuell aktiven Slots in exakter Routenreihenfolge: [0, 1..n, 4]
+function getAktiveSlots() {
+    const n = getZwischenkartenAnzahl();
+    const slots = [0];
+    for (let i = 1; i <= n; i++) {
+        slots.push(i);
+    }
+    slots.push(4);
+    return slots;
+}
+
+function getStationLabel(slotIndex) {
+    if (slotIndex === 0) return "Start";
+    if (slotIndex === 4) return "Ziel";
+    return "Karte " + slotIndex;
+}
+
+function setStatus(text) {
+    document.getElementById('result-text').innerText = "Status: " + text;
+}
+
+function renderFastBoxes() {
+    const boxesContainer = document.getElementById('fast-boxes');
+    if (!fastScanEnabled || !fastSession) {
+        boxesContainer.classList.remove('is-visible');
+        boxesContainer.innerHTML = "";
+        return;
+    }
+
+    const aktiveSlots = getAktiveSlots();
+    const skippedSet = fastSession.skippedSlots || new Set();
+    boxesContainer.classList.add('is-visible');
+    boxesContainer.innerHTML = "";
+
+    aktiveSlots.forEach(slotIdx => {
+        const box = document.createElement('span');
+        let cls = "fast-box";
+        if (slotDaten[slotIdx]) {
+            cls += " is-done";
+        } else if (skippedSet.has(slotIdx)) {
+            cls += " is-skipped";
+        }
+        box.className = cls;
+        box.title = getStationLabel(slotIdx);
+        boxesContainer.appendChild(box);
+    });
+}
+
+function setOverlayStatus(text) {
+    document.getElementById('overlay-status-text').innerText = text;
+    renderFastBoxes();
+}
+
+function renderSlotText(slotIndex) {
+    const titleEl = document.getElementById(`slot-${slotIndex}-title`);
+    const subEl = document.getElementById(`slot-${slotIndex}-sub`);
+    const eintrag = slotDaten[slotIndex];
+
+    if (eintrag) {
+        titleEl.innerText = eintrag.name;
+        subEl.innerText = eintrag.zusatz || "---";
+    } else {
+        titleEl.innerText = "Bitte scannen";
+        subEl.innerText = "---";
+    }
+}
+
+// Haversine-Formel zur Distanzberechnung in km
 function berechneDistanz(punkt1, punkt2) {
     if (!punkt1 || !punkt2) return 0;
-    const R = 6371; 
+    const R = 6371;
     const dLat = (punkt2.lat - punkt1.lat) * Math.PI / 180;
     const dLon = (punkt2.lon - punkt1.lon) * Math.PI / 180;
-    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-              Math.cos(punkt1.lat * Math.PI / 180) * Math.cos(punkt2.lat * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-    return R * c; 
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(punkt1.lat * Math.PI / 180) *
+        Math.cos(punkt2.lat * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
 }
 
 function updateSummen() {
+    const aktiveSlots = getAktiveSlots();
+    const anzahlEtappen = aktiveSlots.length - 1; // 1 bis 4 Etappen
+
+    const segGrid = document.getElementById('segments-grid');
+    segGrid.style.setProperty('--seg-cols', String(anzahlEtappen));
+
     let gesamt = 0;
-    for (let i = 0; i < 4; i++) {
-        if (koordinaten[i] && koordinaten[i+1]) {
-            const d = berechneDistanz(koordinaten[i], koordinaten[i+1]);
-            teilstrecken[i] = d;
-            document.getElementById(`sum-${i+1}-${i+2}`).innerText = d.toFixed(2) + " km";
+
+    for (let segIdx = 0; segIdx < 4; segIdx++) {
+        const cell = document.querySelector(`.segment-cell[data-seg="${segIdx}"]`);
+        const valEl = document.getElementById(`sum-seg-${segIdx}`);
+
+        if (segIdx < anzahlEtappen) {
+            cell.classList.remove('is-hidden');
+            const pA = slotDaten[aktiveSlots[segIdx]];
+            const pB = slotDaten[aktiveSlots[segIdx + 1]];
+
+            if (pA && pB) {
+                const d = berechneDistanz(pA, pB);
+                valEl.innerText = d.toFixed(2) + " km";
+                gesamt += d;
+            } else {
+                valEl.innerText = "0.00 km";
+            }
+        } else {
+            cell.classList.add('is-hidden');
+            valEl.innerText = "0.00 km";
         }
-        gesamt += teilstrecken[i];
     }
+
     document.getElementById('sum-all').innerText = "Gesamtstrecke: " + gesamt.toFixed(2) + " km";
+}
+
+function applyZwischenkartenLayout() {
+    const sichtbareSlots = new Set(getAktiveSlots());
+
+    document.querySelectorAll('.station-row[data-slot]').forEach(row => {
+        const slot = parseInt(row.dataset.slot, 10);
+        if (sichtbareSlots.has(slot)) {
+            row.classList.remove('is-hidden');
+        } else {
+            row.classList.add('is-hidden');
+        }
+    });
+
+    updateSummen();
+    if (fastSession) {
+        renderFastBoxes();
+    }
+}
+
+function syncFastScanButton() {
+    const btn = document.getElementById('fast-scan-btn');
+    btn.innerText = fastScanEnabled ? "Fast Scan Ein" : "Fast Scan Aus";
+    btn.classList.toggle('is-on', fastScanEnabled);
+    btn.setAttribute('aria-pressed', String(fastScanEnabled));
 }
 
 function openScannerModal() {
@@ -599,92 +866,238 @@ function closeScannerModal() {
     modal.setAttribute('aria-hidden', 'true');
 }
 
-// ZENTRALE FUNKTION
-function starteScan(kartenNummer) {
-    openScannerModal();
-    document.getElementById('stop-btn').classList.add('visible');
-    document.getElementById('result-text').innerText = "Status: Suche QR-Code für Karte " + kartenNummer + "...";
+function stopScannerSafely(onDone) {
+    closeScannerModal();
+    fastSession = null;
+    renderFastBoxes();
 
-    html5QrCode.start(
-        { facingMode: "environment" }, 
-        { 
-            fps: 15, // Scan geschwindigkeit
-            qrbox: { width: 240, height: 240 },
-            aspectRatio: 1.0 // ZWINGT das Video in ein Quadrat
-        },
-        (decodedText) => {
-            const daten = decodedText.split(';');
-            if(daten.length >= 4) {
-                document.querySelector(`.k${kartenNummer}-wert0`).innerText = daten[0];
-                document.querySelector(`.k${kartenNummer}-wert1`).innerText = daten[1];
+    const finish = () => {
+        isScanningActive = false;
+        scannerStartPromise = null;
+        if (typeof onDone === "function") onDone();
+    };
 
-                koordinaten[kartenNummer - 1] = {
-                    name: daten[0],
-                    lat: parseFloat(daten[2].replace(',', '.')),
-                    lon: parseFloat(daten[3].replace(',', '.'))
-                };
-                updateSummen();
-            }
-
-            // Erstmal den aktuellen Scan beenden
-            html5QrCode.stop().then(() => {
-                closeScannerModal();
-                document.getElementById('stop-btn').classList.remove('visible');
-                document.getElementById('result-text').innerText = "Status: Karte " + kartenNummer + " erledigt.";
-            });
+    const runStop = () => {
+        const state = typeof html5QrCode.getState === "function" ? html5QrCode.getState() : null;
+        if (isScanningActive || state === 2 || state === 3) {
+            html5QrCode.stop().then(finish).catch(finish);
+        } else {
+            finish();
         }
-    ).catch(err => {
-        console.error(err);
-        closeScannerModal();
-        document.getElementById('result-text').innerText = "Status: Kamerafehler!";
+    };
+
+    if (scannerStartPromise) {
+        scannerStartPromise.finally(runStop);
+    } else {
+        runStop();
+    }
+}
+
+function isDuplicateScan(neuerEintrag) {
+    return slotDaten.some(existing => {
+        if (!existing) return false;
+        const sameName = existing.name === neuerEintrag.name;
+        const sameLat = Math.abs(existing.lat - neuerEintrag.lat) < 1e-7;
+        const sameLon = Math.abs(existing.lon - neuerEintrag.lon) < 1e-7;
+        return sameName && sameLat && sameLon;
+    });
+}
+
+// Sucht ab orderIdx vorwärts (ohne Wrap-Around) den nächsten noch offenen (nicht gescannten & nicht gelb übersprungenen) Slot
+function findNextForwardSlot(aktiveSlots, startOrderIdx, skippedSet) {
+    for (let idx = startOrderIdx; idx < aktiveSlots.length; idx++) {
+        const slot = aktiveSlots[idx];
+        if (!slotDaten[slot] && !skippedSet.has(slot)) {
+            return { slot, orderIdx: idx };
+        }
+    }
+    return null;
+}
+
+function updateFastScanPrompt() {
+    if (!fastSession) return;
+    const aktiveSlots = getAktiveSlots();
+    const skippedSet = fastSession.skippedSlots || new Set();
+    const next = findNextForwardSlot(aktiveSlots, fastSession.orderIdx, skippedSet);
+
+    if (!next) {
+        stopScannerSafely(() => {
+            setStatus("Bereit zum scannen");
+        });
+        return;
+    }
+
+    fastSession.orderIdx = next.orderIdx;
+    fastSession.currentSlot = next.slot;
+    setOverlayStatus("Suche QR-Code für " + getStationLabel(next.slot));
+}
+
+function handleDecodedQr(decodedText) {
+    const daten = decodedText.split(';');
+    if (daten.length < 4) return;
+
+    const lat = parseFloat(daten[2].replace(',', '.'));
+    const lon = parseFloat(daten[3].replace(',', '.'));
+    if (Number.isNaN(lat) || Number.isNaN(lon)) return;
+
+    const neuerEintrag = {
+        name: daten[0].trim(),
+        zusatz: daten[1].trim(),
+        lat,
+        lon
+    };
+
+    // Normaler Modus (Fast Scan Aus): wie gewohnt in den gewählten Slot schreiben und schließen
+    if (!fastScanEnabled || !fastSession) {
+        const targetSlot = fastSession ? fastSession.currentSlot : null;
+        if (targetSlot === null || targetSlot === undefined) return;
+
+        slotDaten[targetSlot] = neuerEintrag;
+        renderSlotText(targetSlot);
+        updateSummen();
+
+        stopScannerSafely(() => {
+            setStatus("Bereit zum scannen");
+        });
+        return;
+    }
+
+    // Fast-Scan-Modus (Ein): doppelte Karten ignorieren und weiter auf nächste freie Karte warten
+    if (isDuplicateScan(neuerEintrag)) {
+        const now = Date.now();
+        if (decodedText !== lastDuplicateText || now - lastDuplicateTime > 1200) {
+            lastDuplicateText = decodedText;
+            lastDuplicateTime = now;
+            setOverlayStatus("Bereits gescannt – suche " + getStationLabel(fastSession.currentSlot));
+        }
+        return;
+    }
+
+    lastDuplicateText = "";
+    const targetSlot = fastSession.currentSlot;
+    slotDaten[targetSlot] = neuerEintrag;
+    renderSlotText(targetSlot);
+    updateSummen();
+
+    fastSession.orderIdx += 1;
+    updateFastScanPrompt();
+}
+
+function starteScan(slotIndex) {
+    const label = getStationLabel(slotIndex);
+
+    stopScannerSafely(() => {
+        lastDuplicateText = "";
+        lastDuplicateTime = 0;
+
+        if (fastScanEnabled) {
+            const aktiveSlots = getAktiveSlots();
+            const startOrderIdx = Math.max(0, aktiveSlots.indexOf(slotIndex));
+            const skippedSlots = new Set(aktiveSlots.slice(0, startOrderIdx));
+
+            fastSession = {
+                currentSlot: slotIndex,
+                orderIdx: startOrderIdx,
+                skippedSlots
+            };
+            setOverlayStatus("Suche QR-Code für " + label);
+        } else {
+            fastSession = {
+                currentSlot: slotIndex,
+                orderIdx: 0,
+                skippedSlots: new Set()
+            };
+            setOverlayStatus("Suche QR-Code für " + label);
+        }
+
+        openScannerModal();
+
+        scannerStartPromise = html5QrCode.start(
+            { facingMode: "environment" },
+            {
+                fps: 15,
+                qrbox: { width: 240, height: 240 },
+                aspectRatio: 1.0
+            },
+            handleDecodedQr
+        );
+
+        scannerStartPromise.then(() => {
+            isScanningActive = true;
+        }).catch(err => {
+            console.error(err);
+            isScanningActive = false;
+            scannerStartPromise = null;
+            fastSession = null;
+            renderFastBoxes();
+            closeScannerModal();
+            setStatus("Kamerafehler!");
+        });
     });
 }
 
 function zeigeKarte() {
     const baseUrl = "./map.htm";
-    const gescanntAnzahl = koordinaten.filter(k => k && k.lat && k.lon).length;
+    const aktiveSlots = getAktiveSlots();
+    const aktivePunkte = aktiveSlots.map(s => slotDaten[s]);
+    const alleGescannt = aktivePunkte.every(k => k && typeof k.lat === "number" && typeof k.lon === "number" && !Number.isNaN(k.lat) && !Number.isNaN(k.lon));
 
-    if (gescanntAnzahl === 5) {
-        let p = koordinaten
+    if (alleGescannt) {
+        const p = aktivePunkte
             .map((k, index) => {
-                // URL Zusammenbauen:
                 const label = encodeURIComponent((index + 1) + " - " + k.name);
                 return `${label},${k.lat},${k.lon}`;
             })
             .join('|');
 
-        window.open(`${baseUrl}?p=${p}`, 'trigono_map'); 
+        window.open(`${baseUrl}?p=${p}`, 'trigono_map');
     } else {
-        document.getElementById('result-text').innerText = "Status: Erst alle Karten scannen!";
+        setStatus("Erst alle Karten scannen!");
     }
 }
 
-// Button-Event verknüpfen
-document.getElementById('map').onclick = zeigeKarte;
-
-// Funktion zum sauberen Schließen
-function beendeScan() {
-    closeScannerModal();
-    html5QrCode.stop().then(() => {
-        // Button wieder unsichtbar machen
-        document.getElementById('stop-btn').classList.remove('visible');
-        document.getElementById('result-text').innerText = "Status: Bereit.";
-    }).catch(() => {
-        document.getElementById('stop-btn').classList.remove('visible');
-        document.getElementById('result-text').innerText = "Status: Bereit.";
+function neueRoute() {
+    stopScannerSafely(() => {
+        slotDaten = [null, null, null, null, null];
+        for (let s = 0; s <= 4; s++) {
+            renderSlotText(s);
+        }
+        updateSummen();
+        setStatus("Bereit zum scannen");
     });
 }
 
-// Event Listener
-document.getElementById('stop-btn').onclick = beendeScan;
+// Events
+document.getElementById('zwischenkarten-select').addEventListener('change', () => {
+    applyZwischenkartenLayout();
+});
 
-document.getElementById('K1').onclick = () => starteScan(1);
-document.getElementById('K2').onclick = () => starteScan(2);
-document.getElementById('K3').onclick = () => starteScan(3);
-document.getElementById('K4').onclick = () => starteScan(4);
-document.getElementById('K5').onclick = () => starteScan(5);
+document.getElementById('fast-scan-btn').addEventListener('click', () => {
+    fastScanEnabled = !fastScanEnabled;
+    syncFastScanButton();
+    if (fastSession) {
+        renderFastBoxes();
+    }
+});
 
-document.getElementById('neu').onclick = () => location.reload();
+document.getElementById('stop-btn').onclick = () => {
+    stopScannerSafely(() => {
+        setStatus("Bereit zum scannen");
+    });
+};
+
+document.getElementById('scan-slot-0').onclick = () => starteScan(0);
+document.getElementById('scan-slot-1').onclick = () => starteScan(1);
+document.getElementById('scan-slot-2').onclick = () => starteScan(2);
+document.getElementById('scan-slot-3').onclick = () => starteScan(3);
+document.getElementById('scan-slot-4').onclick = () => starteScan(4);
+
+document.getElementById('map').onclick = zeigeKarte;
+document.getElementById('neu').onclick = neueRoute;
+
+// Initiales Layout (Standard: 3 Zwischenkarten = 5 Karten, Fast Scan = Aus)
+syncFastScanButton();
+applyZwischenkartenLayout();
 </script>
 
 </body>
