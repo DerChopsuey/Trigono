@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
     <script src="https://unpkg.com/html5-qrcode"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <title>Trigono</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
@@ -554,6 +556,63 @@
             background-color: #9e1b1b;
             transform: scale(0.98);
         }
+
+        /* =========================================================
+           6. GETRENNTES VOLLBILD-KARTEN-OVERLAY (MAP MODULE CSS)
+           ========================================================= */
+        .map-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: var(--card-bg);
+            display: none;
+            flex-direction: column;
+            width: 100vw;
+            height: 100dvh;
+        }
+
+        .map-modal.is-open {
+            display: flex;
+        }
+
+        #trigono-map-canvas {
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .map-modal-footer {
+            flex-shrink: 0;
+            padding: 8px 10px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--line);
+            box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.08);
+            z-index: 2;
+        }
+
+        #close-map-btn {
+            width: 100%;
+            height: 44px;
+            background-color: var(--nav-blue-deep);
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            font-size: 13.5px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.16);
+        }
+
+        #close-map-btn:active {
+            background-color: var(--nav-blue);
+            transform: scale(0.98);
+        }
+        /* =========================================================
+           ENDE MAP MODULE CSS
+           ========================================================= */
     </style>
 </head>
 <body>
@@ -690,6 +749,19 @@
         <button type="button" id="stop-btn">Scan abbrechen</button>
     </div>
 </div>
+
+<!-- =========================================================
+     GETRENNTES VOLLBILD-KARTEN-OVERLAY (MAP MODULE HTML)
+     ========================================================= -->
+<div id="map-modal" class="map-modal" aria-hidden="true">
+    <div id="trigono-map-canvas"></div>
+    <div class="map-modal-footer">
+        <button type="button" id="close-map-btn">Karte schließen</button>
+    </div>
+</div>
+<!-- =========================================================
+     ENDE MAP MODULE HTML
+     ========================================================= -->
 
 <script>
 const html5QrCode = new Html5Qrcode("reader");
@@ -1036,26 +1108,6 @@ function starteScan(slotIndex) {
     });
 }
 
-function zeigeKarte() {
-    const baseUrl = "./map.htm";
-    const aktiveSlots = getAktiveSlots();
-    const aktivePunkte = aktiveSlots.map(s => slotDaten[s]);
-    const alleGescannt = aktivePunkte.every(k => k && typeof k.lat === "number" && typeof k.lon === "number" && !Number.isNaN(k.lat) && !Number.isNaN(k.lon));
-
-    if (alleGescannt) {
-        const p = aktivePunkte
-            .map((k, index) => {
-                const label = encodeURIComponent((index + 1) + " - " + k.name);
-                return `${label},${k.lat},${k.lon}`;
-            })
-            .join('|');
-
-        window.open(`${baseUrl}?p=${p}`, 'trigono_map');
-    } else {
-        setStatus("Erst alle Karten scannen!");
-    }
-}
-
 function neueRoute() {
     stopScannerSafely(() => {
         slotDaten = [null, null, null, null, null];
@@ -1066,6 +1118,115 @@ function neueRoute() {
         setStatus("Bereit zum scannen");
     });
 }
+
+/* =========================================================
+   7. GETRENNTES VOLLBILD-KARTEN-OVERLAY (MAP MODULE JS)
+   ========================================================= */
+const TrigonoMapOverlay = (() => {
+    let mapInstance = null;
+    let routeLayerGroup = null;
+
+    function ensureMapInitialized() {
+        if (mapInstance || typeof L === "undefined") return;
+
+        mapInstance = L.map('trigono-map-canvas').setView([53.55, 10.00], 11);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri',
+            maxZoom: 16
+        }).addTo(mapInstance);
+
+        routeLayerGroup = L.layerGroup().addTo(mapInstance);
+    }
+
+    function renderRoutePoints(punkte) {
+        ensureMapInitialized();
+        if (!mapInstance || !routeLayerGroup) return;
+
+        routeLayerGroup.clearLayers();
+        const latLngs = [];
+
+        punkte.forEach((k, index) => {
+            const name = `${index + 1} - ${k.name}`;
+            const pos = [k.lat, k.lon];
+            latLngs.push(pos);
+
+            L.marker(pos)
+                .addTo(routeLayerGroup)
+                .bindPopup("<b>Punkt " + name + "</b>")
+                .bindTooltip(name, { permanent: true, direction: 'top' });
+        });
+
+        if (latLngs.length > 1) {
+            const polyline = L.polyline(latLngs, {
+                color: 'red',
+                weight: 4,
+                opacity: 0.7,
+                dashArray: '10, 10',
+                lineJoin: 'round'
+            }).addTo(routeLayerGroup);
+
+            mapInstance.fitBounds(polyline.getBounds(), { padding: [50, 50] });
+        } else if (latLngs.length === 1) {
+            mapInstance.setView(latLngs[0], 13);
+        }
+    }
+
+    function open(punkte) {
+        const modal = document.getElementById('map-modal');
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+
+        ensureMapInitialized();
+        renderRoutePoints(punkte);
+
+        requestAnimationFrame(() => {
+            if (mapInstance) {
+                mapInstance.invalidateSize();
+                const aktiveSlots = getAktiveSlots();
+                const aktivePunkte = aktiveSlots.map(s => slotDaten[s]);
+                renderRoutePoints(aktivePunkte);
+            }
+        });
+    }
+
+    function close() {
+        const modal = document.getElementById('map-modal');
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function bindCloseButton() {
+        const closeBtn = document.getElementById('close-map-btn');
+        if (closeBtn) {
+            closeBtn.onclick = close;
+        }
+    }
+
+    return {
+        open,
+        close,
+        bindCloseButton
+    };
+})();
+
+function zeigeKarte() {
+    const aktiveSlots = getAktiveSlots();
+    const aktivePunkte = aktiveSlots.map(s => slotDaten[s]);
+    const alleGescannt = aktivePunkte.every(k =>
+        k && typeof k.lat === "number" && typeof k.lon === "number" && !Number.isNaN(k.lat) && !Number.isNaN(k.lon)
+    );
+
+    if (alleGescannt) {
+        stopScannerSafely(() => {
+            TrigonoMapOverlay.open(aktivePunkte);
+        });
+    } else {
+        setStatus("Erst alle Karten scannen!");
+    }
+}
+/* =========================================================
+   ENDE MAP MODULE JS
+   ========================================================= */
 
 // Events
 document.getElementById('zwischenkarten-select').addEventListener('change', () => {
@@ -1094,6 +1255,7 @@ document.getElementById('scan-slot-4').onclick = () => starteScan(4);
 
 document.getElementById('map').onclick = zeigeKarte;
 document.getElementById('neu').onclick = neueRoute;
+TrigonoMapOverlay.bindCloseButton();
 
 // Initiales Layout (Standard: 3 Zwischenkarten = 5 Karten, Fast Scan = Aus)
 syncFastScanButton();
