@@ -1,9 +1,10 @@
-# 📍 Trigono **Standart Spielmodus**
+# 📍 Trigono **Standard Spielmodus**
 
-Im Standart Spielmodus geht es darum, die effizienteste Route zwischen zwei Punkten zu finden.
-Einfluss der Ortskentnisse: Wichtig (6.6/10)
-Anzahl der Spieler: 2 bis 4
-Geschätze Spieldauer: 10 min + ca. 10 min pro spieler
+Im Standard-Spielmodus geht es darum, die effizienteste Route zwischen zwei Punkten zu finden.
+
+> Einfluss der Ortskenntnisse: Wichtig (6.6/10)  
+> Anzahl der Spieler: 2 bis 4  
+> Geschätzte Spieldauer: 10 min + ca. 10 min pro Spieler
 ---
 
 ##  Spielregeln

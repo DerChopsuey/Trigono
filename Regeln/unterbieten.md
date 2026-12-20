@@ -1,9 +1,10 @@
 # 📍 Trigono **Unterbieten Spielmodus****
 
 Im Unterbieten-Modus geht es darum, den dichtesten Ort zu einem Bezugsort zu finden und mit deiner Wahl die anderen Spieler zu unterbieten.
-Einfluss der Ortskentnisse: Spürbar (5.5/10)
-Anzahl der Spieler: 2 bis 4+
-Geschätze Spieldauer: 5 min + ca. 5 min pro Spieler
+
+> Einfluss der Ortskentnisse: Spürbar (5.5/10)
+> Anzahl der Spieler: 2 bis 4+
+> Geschätze Spieldauer: 5 min + ca. 5 min pro Spieler
 ---
 
 ## Spielregeln
