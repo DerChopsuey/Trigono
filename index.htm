@@ -4,6 +4,7 @@
     <script src="https://unpkg.com/html5-qrcode"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <title>Trigono</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
@@ -613,6 +614,264 @@
         /* =========================================================
            ENDE MAP MODULE CSS
            ========================================================= */
+
+        /* =========================================================
+           8. GETRENNTES REGELN-OVERLAY (RULES MODULE CSS)
+           ========================================================= */
+        .rules-open-btn {
+            flex-shrink: 0;
+            height: 42px;
+            padding: 0 14px;
+            border: none;
+            border-radius: 11px;
+            background-color: var(--route-green-bright);
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.16);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .rules-open-btn:active {
+            background-color: var(--route-green);
+            transform: scale(0.98);
+        }
+
+        .rules-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1001;
+            background: var(--canvas-bg);
+            display: none;
+            flex-direction: column;
+            width: 100vw;
+            height: 100dvh;
+            overflow-y: auto;
+            padding: 7px 8px 28px;
+        }
+
+        .rules-modal.is-open {
+            display: block;
+        }
+
+        .rules-shell {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .rules-header {
+            background: var(--nav-blue-deep);
+            border: 1px solid #0b3c8a;
+            border-radius: 13px;
+            padding: 8px 12px;
+            box-shadow: 0 2px 6px rgba(13, 71, 161, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+        }
+
+        .rules-header h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            line-height: 1.1;
+            color: #ffffff;
+        }
+
+        .rules-close-btn {
+            background: var(--reset-red-bright);
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            width: 36px;
+            height: 36px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.16);
+        }
+
+        .rules-close-btn:active {
+            background: var(--reset-red);
+            transform: scale(0.98);
+        }
+
+        .rules-tabs {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 6px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+        }
+
+        .rules-tab-btn {
+            background: var(--nav-blue-soft);
+            color: var(--nav-blue-deep);
+            border: 1px solid #b5d2f5;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .rules-tab-btn.active {
+            background: var(--nav-blue);
+            color: #ffffff;
+            border-color: var(--nav-blue);
+        }
+
+        .rules-card {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 14px;
+            min-height: 140px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+
+        .rules-md h1 {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--nav-blue-deep);
+            margin: 0 0 10px;
+            line-height: 1.2;
+        }
+
+        .rules-md h2 {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--nav-blue);
+            margin: 16px 0 6px;
+            padding-top: 10px;
+            border-top: 1px solid var(--line);
+        }
+
+        .rules-md h2:first-child {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .rules-md h3 {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--ink);
+            margin: 12px 0 4px;
+        }
+
+        .rules-md p {
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--ink);
+        }
+
+        .rules-md ul,
+        .rules-md ol {
+            margin: 6px 0 10px 18px;
+            font-size: 13px;
+            color: var(--ink);
+        }
+
+        .rules-md li {
+            margin-bottom: 4px;
+        }
+
+        .rules-md hr {
+            border: none;
+            border-top: 1px solid var(--line);
+            margin: 12px 0;
+        }
+
+        .rules-md img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 9px;
+            border: 1px solid var(--line);
+            margin: 8px 0;
+        }
+
+        .rules-md a {
+            color: var(--nav-blue);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .rules-md blockquote {
+            background: var(--nav-blue-tint);
+            border: 1px solid #d5e5f7;
+            border-left: 3px solid var(--nav-blue);
+            border-radius: 9px;
+            padding: 8px 10px;
+            color: var(--ink);
+            font-size: 12px;
+            margin: 10px 0;
+        }
+
+        .rules-md blockquote p:last-child {
+            margin-bottom: 0;
+        }
+
+        .rules-md code {
+            background: var(--nav-blue-soft);
+            color: var(--nav-blue-deep);
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .rules-md table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+
+        .rules-md th,
+        .rules-md td {
+            border: 1px solid var(--line);
+            padding: 6px 8px;
+            text-align: left;
+        }
+
+        .rules-md th {
+            background: var(--nav-blue-soft);
+            color: var(--nav-blue-deep);
+            font-weight: 800;
+        }
+
+        .rules-status {
+            color: var(--ink-muted);
+            font-size: 12.5px;
+            font-weight: 600;
+            text-align: center;
+            padding: 24px 0;
+        }
+        /* =========================================================
+           ENDE RULES MODULE CSS
+           ========================================================= */
     </style>
 </head>
 <body>
@@ -627,7 +886,7 @@
                 <div class="logo-sub">Das Routenspiel</div>
             </div>
         </div>
-        <img src="./gfx/logo_white.png" alt="Trigono Logo" class="logo-right-img">
+        <button type="button" id="open-rules-btn" class="rules-open-btn">Regeln</button>
     </header>
 
     <!-- 1. STATUSZEILE + DAUMEN-DROPDOWN + FAST SCAN -->
@@ -761,6 +1020,27 @@
 </div>
 <!-- =========================================================
      ENDE MAP MODULE HTML
+     ========================================================= -->
+
+<!-- =========================================================
+     GETRENNTES REGELN-OVERLAY (RULES MODULE HTML)
+     ========================================================= -->
+<div id="rules-modal" class="rules-modal" aria-hidden="true">
+    <div class="rules-shell">
+        <div class="rules-header">
+            <h2>Trigono Regeln</h2>
+            <button type="button" id="close-rules-btn" class="rules-close-btn" aria-label="Regeln schließen">✕</button>
+        </div>
+        <div class="rules-tabs" id="rules-tabs"></div>
+        <div class="rules-card">
+            <div id="rules-md-container" class="rules-md">
+                <p class="rules-status">Lade Regeln…</p>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- =========================================================
+     ENDE RULES MODULE HTML
      ========================================================= -->
 
 <script>
@@ -1228,6 +1508,151 @@ function zeigeKarte() {
    ENDE MAP MODULE JS
    ========================================================= */
 
+/* =========================================================
+   8. GETRENNTES REGELN-OVERLAY (RULES MODULE JS)
+   ========================================================= */
+const TrigonoRulesOverlay = (() => {
+    const RULE_SOURCES = [
+        {
+            id: 'uebersicht',
+            label: 'Übersicht',
+            url: 'https://raw.githubusercontent.com/DerChopsuey/Trigono/refs/heads/main/README.md'
+        },
+        {
+            id: 'standard',
+            label: 'Standard',
+            url: 'https://raw.githubusercontent.com/DerChopsuey/Trigono/refs/heads/main/Regeln/standard.md'
+        },
+        {
+            id: 'unterbieten',
+            label: 'Unterbieten',
+            url: 'https://raw.githubusercontent.com/DerChopsuey/Trigono/refs/heads/main/Regeln/unterbieten.md'
+        }
+    ];
+
+    const cache = {};
+    let initialized = false;
+
+    function getBaseUrl(fileUrl) {
+        return fileUrl.substring(0, fileUrl.lastIndexOf('/') + 1);
+    }
+
+    function fixRelativeImages(html, baseUrl) {
+        const temp = document.createElement('div');
+        temp.innerHTML = html;
+        temp.querySelectorAll('img').forEach(img => {
+            const src = img.getAttribute('src');
+            if (src && !src.startsWith('http') && !src.startsWith('data:')) {
+                img.setAttribute('src', new URL(src, baseUrl).href);
+            }
+        });
+        return temp.innerHTML;
+    }
+
+    async function loadTab(source) {
+        const tabsEl = document.getElementById('rules-tabs');
+        const containerEl = document.getElementById('rules-md-container');
+        if (!tabsEl || !containerEl) return;
+
+        tabsEl.querySelectorAll('.rules-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.id === source.id);
+        });
+
+        if (cache[source.id]) {
+            containerEl.innerHTML = cache[source.id];
+            return;
+        }
+
+        containerEl.innerHTML = '<p class="rules-status">Lade…</p>';
+
+        try {
+            const res = await fetch(source.url);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const markdown = await res.text();
+
+            const parsedHtml = window.marked
+                ? window.marked.parse(markdown, { breaks: true })
+                : markdown.replace(/\n/g, '<br>');
+
+            const finalHtml = fixRelativeImages(parsedHtml, getBaseUrl(source.url));
+            cache[source.id] = finalHtml;
+            containerEl.innerHTML = finalHtml;
+        } catch (err) {
+            containerEl.innerHTML = `<p class="rules-status">Fehler beim Laden (${err.message}).</p>`;
+        }
+    }
+
+    function buildTabsOnce() {
+        if (initialized) return;
+        const tabsEl = document.getElementById('rules-tabs');
+        if (!tabsEl) return;
+
+        initialized = true;
+        tabsEl.innerHTML = "";
+
+        RULE_SOURCES.forEach(source => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'rules-tab-btn';
+            btn.dataset.id = source.id;
+            btn.textContent = source.label;
+            btn.addEventListener('click', () => loadTab(source));
+            tabsEl.appendChild(btn);
+        });
+
+        if (RULE_SOURCES.length > 0) {
+            loadTab(RULE_SOURCES[0]);
+        }
+    }
+
+    function open() {
+        const modal = document.getElementById('rules-modal');
+        if (!modal) return;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        buildTabsOnce();
+    }
+
+    function close() {
+        const modal = document.getElementById('rules-modal');
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function bindEvents() {
+        const openBtn = document.getElementById('open-rules-btn');
+        const closeBtn = document.getElementById('close-rules-btn');
+
+        if (openBtn) {
+            openBtn.onclick = () => {
+                stopScannerSafely(() => {
+                    open();
+                });
+            };
+        }
+
+        if (closeBtn) {
+            closeBtn.onclick = close;
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data === 'closeRules') {
+                close();
+            }
+        });
+    }
+
+    return {
+        open,
+        close,
+        bindEvents
+    };
+})();
+/* =========================================================
+   ENDE RULES MODULE JS
+   ========================================================= */
+
 // Events
 document.getElementById('zwischenkarten-select').addEventListener('change', () => {
     applyZwischenkartenLayout();
@@ -1256,6 +1681,7 @@ document.getElementById('scan-slot-4').onclick = () => starteScan(4);
 document.getElementById('map').onclick = zeigeKarte;
 document.getElementById('neu').onclick = neueRoute;
 TrigonoMapOverlay.bindCloseButton();
+TrigonoRulesOverlay.bindEvents();
 
 // Initiales Layout (Standard: 3 Zwischenkarten = 5 Karten, Fast Scan = Aus)
 syncFastScanButton();
